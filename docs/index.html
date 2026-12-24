@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Tagger: give your songs their names back</title>
+<meta name="description" content="A Mac app that fixes the title, artist, album and cover of audio files before you upload them. Free and open source.">
+<meta property="og:title" content="Track Tagger">
+<meta property="og:description" content="Give your songs their names back.">
+<meta property="og:image" content="https://soggysun.github.io/track-tagger/hero.webp">
+<meta name="theme-color" content="#2b0b3c">
+<link rel="icon" href="icon.png">
+<style>
+:root { --cream: #fff6ec; --ink: #120a12; --orange: #ff7a35; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; background: var(--ink); }
+body { font: 500 1.125rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--cream); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, .names { font-family: ui-sans-serif, system-ui, -apple-system, "Arial Black", sans-serif; font-weight: 800; font-stretch: 150%; font-variation-settings: "wdth" 150; letter-spacing: -.035em; line-height: .98; text-wrap: balance; }
+h2 { font-size: clamp(2.1rem, 5.6vw, 4.75rem); }
+.wrap { width: min(1180px, 100% - 3rem); margin-inline: auto; }
+.button { display: inline-flex; align-items: center; min-height: 3.25rem; padding: 0 1.6rem; border-radius: 99px; background: var(--cream); color: #3a0f3f; font-weight: 700; text-decoration: none; transition: transform .25s cubic-bezier(.2, .9, .3, 1.4); }
+.button:hover { transform: scale(1.04); }
+.button.plain { background: #ffffff24; color: var(--cream); }
+:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+
+/* The sun goes down behind a record. */
+header { position: relative; background: linear-gradient(#2b0b3c, #7a1748 17rem, #bf2f35 35rem, #f2612f 46rem, #ffa652 58rem); overflow: hidden; }
+nav { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; font-weight: 700; }
+nav a { text-decoration: none; }
+nav span { display: flex; align-items: center; gap: .7rem; }
+.hero { padding: clamp(2.5rem, 8vh, 6rem) 0 0; }
+h1 { font-size: clamp(2.7rem, 9.2vw, 8.4rem); }
+.lead { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; justify-content: space-between; align-items: end; margin: 2rem 0 clamp(3rem, 7vw, 5rem); }
+.lead p { max-width: 30rem; font-size: 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.stage { position: relative; padding-bottom: clamp(3rem, 9vw, 8rem); }
+.stage img { position: relative; width: 100%; border-radius: clamp(10px, 1.6vw, 20px); box-shadow: 0 40px 90px -20px #1c0420cc; }
+.record { position: absolute; left: 50%; top: -2.5rem; width: 190vmax; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: repeating-radial-gradient(circle, #120a12 0 6px, #1d141d 7px 8px); }
+
+/* What a name goes through. */
+.names { padding: clamp(5rem, 14vw, 11rem) 0; font-size: clamp(1.35rem, 4.3vw, 3.6rem); list-style: none; }
+.names li { padding: .5em 0; border-top: 1px solid #ffffff1f; line-height: 1.12; }
+.names li:last-child { border-bottom: 1px solid #ffffff1f; }
+.names s { display: block; opacity: .38; font: 500 clamp(.95rem, 1.6vw, 1.25rem)/1.5 ui-monospace, monospace; letter-spacing: 0; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.names img { display: inline-block; width: 1em; vertical-align: -.12em; margin-right: .35em; border-radius: .14em; }
+
+/* Each part takes its colors from a cover, like the app does. */
+section { padding: clamp(4.5rem, 11vw, 9rem) 0; }
+.split { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.split p { margin-top: 1.4rem; max-width: 32rem; opacity: .86; }
+.split.flip > :first-child { order: 2; }
+.split .shot { border-radius: 14px; box-shadow: 0 30px 70px -20px #000a; }
+.tide { background: radial-gradient(90% 90% at 80% 40%, #6e2a4d, #2a1244 60%, #140b33); }
+.neon { background: radial-gradient(80% 90% at 15% 50%, #41531f, #17261f 55%, #101b1e); }
+.paper { background: #f0e8d6; color: #1f3440; }
+.paper ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2.4rem 3rem; margin-top: clamp(2.5rem, 6vw, 4.5rem); padding: 0; list-style: none; }
+.paper b { display: block; font-size: 1.35rem; line-height: 1.3; margin-bottom: .35rem; color: #b8431f; }
+.steps { counter-reset: step; padding: 0; list-style: none; margin-top: 2rem; }
+.steps li { counter-increment: step; display: flex; gap: 1.1rem; padding: 1rem 0; border-top: 1px solid #ffffff2b; }
+.steps li::before { content: counter(step); width: 1ch; font-weight: 800; color: var(--orange); }
+footer { padding: 3rem 0; font-size: 1rem; color: #ffffffb3; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; }
+@media (max-width: 820px) { .split { grid-template-columns: 1fr; } .split.flip > :first-child { order: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .record { animation: spin 60s linear infinite; }
+  @keyframes spin { to { rotate: 1turn; } }
+  @supports (animation-timeline: view()) {
+    .stage img, .split .shot { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    @keyframes rise { from { transform: translateY(70px) scale(.94); } }
+    .names li { animation: come linear both; animation-timeline: view(); animation-range: entry 20% cover 32%; }
+    @keyframes come { from { opacity: .12; transform: translateX(-3vw); } }
+  }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header>
+    <div class="wrap" style="position: relative">
+    <nav><span><img src="icon.png" width="44" height="44" alt="">Track Tagger</span><a href="https://github.com/SoggySun/track-tagger">GitHub</a></nav>
+    <div class="hero">
+      <h1>Give your songs their names back.</h1>
+      <div class="lead">
+        <p>Track Tagger is a Mac app that fixes the title, artist, album and cover of audio files before you upload them.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/SoggySun/track-tagger/releases/latest/download/Track-Tagger.dmg">Download for Mac</a>
+          <a class="button plain" href="#install">How to install</a>
+        </div>
+      </div>
+      <div class="stage"><div class="record" aria-hidden="true"></div><img src="hero.webp" width="1680" height="1110" alt="Track Tagger with a song open: its cover with a record sliding out, a large title, and tiles for album, genre, year and track"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<ul class="names wrap" aria-label="File names before and after">
+  <li><s>04. Marlow Finch - Harbour Lights.m4a</s><img src="tide.webp" width="60" height="60" alt="">Harbour Lights</li>
+  <li><s>paper_suns_-_kite_season_(lyrics).mp3</s><img src="paper.webp" width="60" height="60" alt="">Kite Season</li>
+  <li><s>Neon Orchard - Static Bloom [Official Video].flac</s><img src="neon.webp" width="60" height="60" alt="">Static Bloom</li>
+  <li><s>Ida Voss - Circles [dQw4w9WgXcQ].m4a</s><img src="mono.webp" width="60" height="60" alt="">Circles</li>
+</ul>
+
+<section class="neon"><div class="wrap split">
+  <div><h2>It reads the mess for you.</h2>
+  <p>One click takes the title and artist out of the file name, and leaves out things like “Official Video” and video IDs. You see the new file name before you save.</p></div>
+  <img class="shot" src="before.webp" width="1680" height="1110" loading="lazy" alt="A download with its old file name crossed out next to the new one">
+</div></section>
+
+<section class="tide"><div class="wrap split flip">
+  <div><h2>Whole albums at once.</h2>
+  <p>Select several songs to change what they share. Copy one song’s album details to the rest, and number them in order.</p></div>
+  <img class="shot" src="album.webp" width="1680" height="1110" loading="lazy" alt="Two selected songs with the details they share">
+</div></section>
+
+<section class="paper"><div class="wrap">
+  <h2>Small app. Careful with your files.</h2>
+  <ul>
+    <li><b>Your music isn’t re-encoded.</b>Only the details change. The sound stays exactly as it was.</li>
+    <li><b>A save can’t leave half a file.</b>It’s written to a copy, which replaces your song only once it’s complete.</li>
+    <li><b>Nothing leaves your Mac.</b>There’s no network code, no account and no tracking.</li>
+    <li><b>It takes what you have.</b>MP3, M4A, FLAC, OGG, Opus, WMA, AIFF and WAV.</li>
+    <li><b>The window wears the cover.</b>Its colors come from the picture you add, and the record spins while you listen.</li>
+    <li><b>Free and open source.</b>It’s under the MIT license, and you can build it yourself with one command.</li>
+  </ul>
+</div></section>
+
+<section id="install"><div class="wrap split">
+  <div><h2>It installs itself.</h2>
+  <ol class="steps">
+    <li><span><a href="https://github.com/SoggySun/track-tagger/releases/latest/download/Track-Tagger.dmg">Download the disk image</a> and open it. You need macOS 15 or later.</span></li>
+    <li><span>Double-click Track Tagger and choose <strong>Install</strong>. It moves to Applications and puts the disk image in the Trash.</span></li>
+    <li><span>macOS blocks the first launch, because the app isn’t notarized by Apple. Go to System Settings › Privacy &amp; Security and click <strong>Open Anyway</strong>.</span></li>
+  </ol></div>
+  <img src="install.png" width="1320" height="896" loading="lazy" alt="The install window: Track Tagger on the left, the Applications folder on the right, and a dashed trail between them above a record">
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>The songs, artists and covers on this page are made up. Not affiliated with Apple or Google.</span>
+  <a href="https://github.com/SoggySun/track-tagger">Source on GitHub</a>
+</div></footer>
+</body>
+</html>

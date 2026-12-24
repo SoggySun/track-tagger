@@ -1,0 +1,15 @@
+{
+  "originHash" : "f34a32983664e362711241203c6bceb68d26e1454858a736e7a831a11c05d82d",
+  "pins" : [
+    {
+      "identity" : "cxxtaglib",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sbooth/CXXTagLib",
+      "state" : {
+        "revision" : "9e499ea0a69d107791ac0a2fe9d6a59cf401c6f9",
+        "version" : "2.3.2"
+      }
+    }
+  ],
+  "version" : 3
+}
